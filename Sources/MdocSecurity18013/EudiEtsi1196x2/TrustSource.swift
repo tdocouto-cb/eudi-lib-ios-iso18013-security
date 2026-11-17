@@ -42,16 +42,14 @@ public enum TrustSource: @unchecked Sendable {
                 customJwtSignatureVerifier: source.customJwtSignatureVerifier,
                 loadLoTE: source.loadLoTE,
                 loteConstraints: source.loteConstraints,
-                revocationPolicy: source.revocationPolicy,
-                crlChecker: source.crlChecker
+                revocationPolicy: source.revocationPolicy
             ))
         case .staticList(let source):
             return .staticList(StaticListTrustSource(
                 anchorsPerContext: source.anchorsPerContext,
                 method: source.method,
                 contextTypeMappings: mappings,
-                revocationPolicy: source.revocationPolicy,
-                crlChecker: source.crlChecker
+                revocationPolicy: source.revocationPolicy
             ))
         }
     }
