@@ -87,11 +87,11 @@ struct PkixRevocationPolicyTests {
         #expect(copiedStatic.contextTypeMappings?["org.iso.18013.5.1.mDL"] == .mdl)
     }
 
-    @Test("Bundled anchors with CRL revocation reject a chain whose certificates publish no CRL")
-    func crlOnlyRejectsChainWithoutCrl() async {
+    @Test("Bundled anchors with CRL revocation reject a chain whose certificates publish no CRL", arguments: [EtsiContextType.wrpac, .pidStatus, .mdlStatus, .qeaaStatus, .pubEaaStatus, .wrprcStatus])
+    func crlOnlyRejectsChainWithoutCrl(context: EtsiContextType) async {
         // The test certificates carry no CRL distribution point, so no positive CRL response can be obtained.
         let source = TrustSource.staticList(StaticListTrustSource(rootCertificates: [root], revocationPolicy: .crlOnly))
-        let manager = EtsiTrustManager(source: source, defaultVerificationContext: EtsiContextType.wrpac.verificationContext)
+        let manager = EtsiTrustManager(source: source, defaultVerificationContext: context.verificationContext)
         let (isTrusted, _) = await manager.validateCertTrustPath(chain: [leaf])
         #expect(!isTrusted)
     }
