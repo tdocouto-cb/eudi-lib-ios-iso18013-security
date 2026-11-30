@@ -53,7 +53,7 @@ struct PkixRevocationPolicyTests {
 
     @Test("New initializers default to CRL priority")
     func defaultsToCrlPriority() {
-        #expect(EtsiTrustSource(loteLocations: Self.emptyLists).revocationPolicy == .crlPriority)
+        #expect(EtsiTrustSource(loteLocations: Self.emptyLists, loteSignerTrustAnchors: []).revocationPolicy == .crlPriority)
         #expect(StaticListTrustSource(rootCertificates: [root]).revocationPolicy == .crlPriority)
         #expect(StaticListTrustSource(anchorsPerContext: [.wrpac: [root]]).revocationPolicy == .crlPriority)
     }
@@ -75,7 +75,7 @@ struct PkixRevocationPolicyTests {
     @Test("Replacing the context type mappings keeps the revocation policy", arguments: PkixRevocationPolicy.allCases)
     func withContextTypeMappingsKeepsPolicy(policy: PkixRevocationPolicy) {
         let mappings: EtsiContextTypeMappings = ["org.iso.18013.5.1.mDL": .mdl]
-        let etsi = TrustSource.etsi(EtsiTrustSource(loteLocations: Self.emptyLists, revocationPolicy: policy))
+        let etsi = TrustSource.etsi(EtsiTrustSource(loteLocations: Self.emptyLists, loteSignerTrustAnchors: [], revocationPolicy: policy))
         let staticList = TrustSource.staticList(StaticListTrustSource(rootCertificates: [root], revocationPolicy: policy))
         guard case .etsi(let copiedEtsi) = etsi.withContextTypeMappings(mappings),
               case .staticList(let copiedStatic) = staticList.withContextTypeMappings(mappings) else {
@@ -111,7 +111,7 @@ private struct LegacySources {
     let root: Data
 
     func etsi(_ isRevocationEnabled: Bool) -> EtsiTrustSource {
-        EtsiTrustSource(loteLocations: lists, isRevocationEnabled: isRevocationEnabled)
+        EtsiTrustSource(loteLocations: lists, loteSignerTrustAnchors: [], isRevocationEnabled: isRevocationEnabled)
     }
 
     func staticRoots(_ isRevocationEnabled: Bool) -> StaticListTrustSource {
