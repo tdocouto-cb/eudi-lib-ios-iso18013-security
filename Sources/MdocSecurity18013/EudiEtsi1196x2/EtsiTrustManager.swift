@@ -64,7 +64,7 @@ public final class EtsiTrustManager: @unchecked Sendable {
             let verifyJwtSignature: any VerifyJwtSignature = etsi.customJwtSignatureVerifier
                 ?? LoteJwtVerifier(signerTrustAnchors: etsi.loteSignerTrustAnchors)
             let directTrust = ValidateCertificateChainUsingDirectTrustIosKt.ValidateCertificateChainUsingDirectTrustIos
-            let pkix = etsi.revocationPolicy.pkixValidator()
+            let pkix = etsi.revocationPolicy.pkixValidator(crlChecker: etsi.crlChecker)
             let validator = if let loadLoTE = etsi.loadLoTE {
                 EudiwIosTrust.shared.cached(
                     urls: urls,
@@ -95,7 +95,7 @@ public final class EtsiTrustManager: @unchecked Sendable {
             }
             cachedValidator = validator
         case .staticList(let staticList) where staticList.revocationPolicy.isEnabled:
-            let pkix = staticList.revocationPolicy.pkixValidator()
+            let pkix = staticList.revocationPolicy.pkixValidator(crlChecker: staticList.crlChecker)
             validateChain = { chain, context in
                 guard let type = EtsiContextType.allCases.first(where: { $0.matches(context) }) else { return nil }
                 // This bridge performs PKIX/direct-trust validation without context-specific
